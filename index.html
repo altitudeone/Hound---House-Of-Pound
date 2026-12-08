@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HOUND (House of Pound) - WaktuLuangProject</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --card-2: #1a2436;
+      --border: #27344d;
+      --text: #e6edf7;
+      --muted: #8fa1bf;
+      --accent: #38bdf8;
+      --win: #22c55e;
+      --lose: #ef4444;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.45;
+    }
+
+    .wrap { max-width: 780px; margin: 0 auto; }
+
+    /* Header & Hound Logo */
+    .header {
+      background: linear-gradient(135deg, #131c2e, #0f1624);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 12px; }
+
+    .hound-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      background: #1b2840;
+      border: 1px solid #33486e;
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .title-big {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      line-height: 1.05;
+      color: #ffffff;
+    }
+
+    .subtitle { font-size: 12px; color: var(--muted); }
+
+    .wm-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #dbe7fa;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .player-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #324363;
+      background: #0d131d;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .bal-big {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0d131d;
+      border: 1px dashed #324363;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .bal-val { font-weight: 800; color: var(--accent); font-size: 15px; }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: #2563eb;
+    }
+
+    button.green { background: #16a34a; }
+    button.amber { background: #d97706; }
+    button.gray { background: #334155; }
+    button.sm { padding: 6px 10px; font-size: 12px; }
+
+    /* Topup Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 50;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .struk {
+      margin-top: 12px;
+      background: #0c121c;
+      border: 1px solid #2a3954;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    /* Live Feed & Stats */
+    .house-bar {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: var(--card-2);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .log-box {
+      max-height: 210px;
+      overflow-y: auto;
+      background: #0c111a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .log-item { padding: 5px 0; border-bottom: 1px solid #182234; }
+    .log-item:last-child { border-bottom: none; }
+    .win { color: var(--win); font-weight: 700; }
+    .lose { color: var(--lose); font-weight: 700; }
+    .out { color: var(--warn); font-weight: 700; }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 12px;
+    }
+
+    .edu-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 12px;
+      color: #fde68a;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-bottom: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="brand-left">
+        <div class="hound-badge">🐕</div>
+        <div>
+          <div class="title-big">HOUND</div>
+          <div class="subtitle">House of Pound • Simulasi Peluang &amp; Bandar</div>
+        </div>
+      </div>
+      <div class="wm-pill">WM: WaktuLuangProject</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pengaturan 2 Player &amp; Aturan Bandar</div>
+      <div class="grid-2">
+        <div class="player-box">
+          <strong>Player 1</strong>
+          <label>Nama</label>
+          <input id="p1Name" value="Jamilah" />
+          <label>Saldo Awal (Rp)</label>
+          <input id="p1Bal" type="number" value="50000" min="100" />
+          <label>Taruhan / Ronde (Rp)</label>
+          <input id="p1Bet" type="number" value="5000" min="100" />
+          <div class="bal-big">
+            <span>Saldo Aktif:</span>
+            <span class="bal-val" id="p1LiveBal">Rp 50.000</span>
+          </div>
+          <div class="btn-row">
+            <button class="amber sm" onclick="openTopup(0)">+ Top-Up Simulasi</button>
+          </div>
+        </div>
+
+        <div class="player-box">
+          <strong>Player 2</strong>
+          <label>Nama</label>
+          <input id="p2Name" value="Budi" />
+          <label>Saldo Awal (Rp)</label>
+          <input id="p2Bal" type="number" value="70000" min="100" />
+          <label>Taruhan / Ronde (Rp)</label>
+          <input id="p2Bet" type="number" value="5000" min="100" />
+          <div class="bal-big">
+            <span>Saldo Aktif:</span>
+            <span class="bal-val" id="p2LiveBal">Rp 70.000</span>
+          </div>
+          <div class="btn-row">
+            <button class="amber sm" onclick="openTopup(1)">+ Top-Up Simulasi</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 10px;">
+        <div>
+          <label>Peluang Menang Player per Ronde (%)</label>
+          <input id="winProb" type="number" value="48" min="1" max="95" />
+        </div>
+        <div>
+          <label>Multiplier Bayaran Menang (contoh: 1.9x)</label>
+          <input id="payoutMult" type="number" step="0.1" value="1.9" min="1.1" max="5" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="gray" onclick="initGame()">Terapkan / Reset Ronde</button>
+        <button class="green" onclick="playRounds(1)">Main 1 Ronde</button>
+        <button onclick="playRounds(10)">Auto 10 Ronde</button>
+        <button onclick="playRounds(50)">Auto 50 Ronde</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Arena &amp; Log Ronde (Ronde ke-<span id="roundCount">0</span>)</div>
+      <div class="house-bar">
+        <span>Bandar: <strong>HOUND</strong></span>
+        <span>Kas Bandar: <strong id="houseBal">Rp 500.000</strong></span>
+        <span>Profit Sistem: <strong id="houseProfit">Rp 0</strong></span>
+      </div>
+      <div class="log-box" id="logBox">
+        <div class="log-item" style="color: var(--muted);">Klik "Main 1 Ronde" atau "Auto Ronde" buat mulai simulasi.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Statistik &amp; Bukti Matematika Sistem</div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div class="edu-note">
+        <strong>Catatan Edukasi:</strong> Peluang 48% dengan bayaran 1.9x punya nilai ekspektasi negatif (EV = (0.48 × 1.9) − 1 = −0.088). Semakin besar perputaran taruhan (<em>turnover</em>), saldo pemain cenderung tertarik ke arah minus dibanding bandar.
+      </div>
+    </div>
+
+    <div class="footer">
+      HOUND (House of Pound) • Watermark: <strong>WaktuLuangProject</strong> • Simulasi Edukasi (Bukan Uang Asli)
+    </div>
+  </div>
+
+  <!-- Modal Topup Simulasi -->
+  <div class="modal-backdrop" id="topupModal">
+    <div class="modal">
+      <div class="card-title">Simulasi Top-Up Saldo — <span id="topupTargetName">Player</span></div>
+      <label>Pilih Kanal (Simulasi Edukasi)</label>
+      <select id="topupChannel">
+        <option value="QRIS Universal (Simulasi)">QRIS Universal (Simulasi)</option>
+        <option value="Bank BCA (VA Simulasi)">Bank BCA (VA Simulasi)</option>
+        <option value="Bank BRI (BRIVA Simulasi)">Bank BRI (BRIVA Simulasi)</option>
+        <option value="Bank Mandiri (VA Simulasi)">Bank Mandiri (VA Simulasi)</option>
+        <option value="Bank BNI (VA Simulasi)">Bank BNI (VA Simulasi)</option>
+      </select>
+      <label>Nominal Top-Up (Rp)</label>
+      <input id="topupAmount" type="number" value="50000" min="1000" step="1000" />
+      <div class="struk" id="strukPreview">
+        Status: Menunggu konfirmasi top-up simulasi • WM: WaktuLuangProject
+      </div>
+      <div class="btn-row">
+        <button class="green" onclick="confirmTopup()">Konfirmasi Top-Up</button>
+        <button class="gray" onclick="closeTopup()">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+
+    let state = {
+      round: 0,
+      houseStart: 500000,
+      houseBal: 500000,
+      winProb: 0.48,
+      payoutMult: 1.9,
+      players: []
+    };
+
+    let activeTopupIdx = 0;
+
+    function initGame() {
+      const p1Name = document.getElementById("p1Name").value.trim() || "Jamilah";
+      const p2Name = document.getElementById("p2Name").value.trim() || "Budi";
+      const p1Bal = Math.max(100, Number(document.getElementById("p1Bal").value) || 50000);
+      const p2Bal = Math.max(100, Number(document.getElementById("p2Bal").value) || 700
