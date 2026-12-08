@@ -393,4 +393,154 @@
       const p1Name = document.getElementById("p1Name").value.trim() || "Jamilah";
       const p2Name = document.getElementById("p2Name").value.trim() || "Budi";
       const p1Bal = Math.max(100, Number(document.getElementById("p1Bal").value) || 50000);
-      const p2Bal = Math.max(100, Number(document.getElementById("p2Bal").value) || 700
+      const p2Bal = Math.max(100, Number(document.getElementById("p2Bal").value) || 70000);
+      const p1Bet = Math.max(100, Number(document.getElementById("p1Bet").value) || 5000);
+      const p2Bet = Math.max(100, Number(document.getElementById("p2Bet").value) || 5000);
+
+      const probPct = Math.min(95, Math.max(1, Number(document.getElementById("winProb").value) || 48));
+      const mult = Math.min(5, Math.max(1.1, Number(document.getElementById("payoutMult").value) || 1.9));
+
+      state = {
+        round: 0,
+        houseStart: 500000,
+        houseBal: 500000,
+        winProb: probPct / 100,
+        payoutMult: mult,
+        players: [
+          {
+            name: p1Name,
+            initBal: p1Bal,
+            topupTotal: 0,
+            bal: p1Bal,
+            peak: p1Bal,
+            bet: p1Bet,
+            wins: 0,
+            losses: 0,
+            turnover: 0
+          },
+          {
+            name: p2Name,
+            initBal: p2Bal,
+            topupTotal: 0,
+            bal: p2Bal,
+            peak: p2Bal,
+            bet: p2Bet,
+            wins: 0,
+            losses: 0,
+            turnover: 0
+          }
+        ]
+      };
+
+      document.getElementById("logBox").innerHTML =
+        `<div class="log-item" style="color: var(--muted);">Simulasi direset. Siap dimainkan (${(state.winProb*100).toFixed(0)}% win chance, ${state.payoutMult}x payout).</div>`;
+      renderAll();
+    }
+
+    function playRounds(count) {
+      for (let i = 0; i < count; i++) {
+        state.round += 1;
+        const parts = [];
+
+        for (const p of state.players) {
+          const bet = Math.min(p.bet, p.bal);
+          if (bet <= 0) {
+            parts.push(`${p.name}: <span class="out">SALDO HABIS</span>`);
+            continue;
+          }
+
+          p.bal -= bet;
+          p.turnover += bet;
+          state.houseBal += bet;
+
+          if (Math.random() < state.winProb) {
+            const rawPayout = bet * state.payoutMult;
+            const actualPay = Math.min(rawPayout, state.houseBal);
+            state.houseBal -= actualPay;
+            p.bal += actualPay;
+            p.wins += 1;
+            if (p.bal > p.peak) p.peak = p.bal;
+            parts.push(`${p.name}: <span class="win">WIN (+${fmt(actualPay)})</span>`);
+          } else {
+            p.losses += 1;
+            parts.push(`${p.name}: <span class="lose">LOSE (-${fmt(bet)})</span>`);
+          }
+        }
+
+        const div = document.createElement("div");
+        div.className = "log-item";
+        div.innerHTML = `<strong>R${String(state.round).padStart(3, "0")}</strong> | ${parts.join(" • ")}`;
+        document.getElementById("logBox").prepend(div);
+      }
+
+      renderAll();
+    }
+
+    function openTopup(idx) {
+      activeTopupIdx = idx;
+      document.getElementById("topupTargetName").textContent = state.players[idx].name;
+      document.getElementById("topupModal").classList.add("open");
+    }
+
+    function closeTopup() {
+      document.getElementById("topupModal").classList.remove("open");
+    }
+
+    function confirmTopup() {
+      const amt = Math.max(1000, Number(document.getElementById("topupAmount").value) || 0);
+      const ch = document.getElementById("topupChannel").value;
+      const p = state.players[activeTopupIdx];
+      const ref = "SIM-" + Math.floor(100000 + Math.random() * 900000);
+
+      p.bal += amt;
+      p.topupTotal += amt;
+      if (p.bal > p.peak) p.peak = p.bal;
+
+      const div = document.createElement("div");
+      div.className = "log-item";
+      div.innerHTML = `[<strong>WaktuLuangProject</strong>] Top-up <strong>${p.name}</strong> +${fmt(amt)} via <em>${ch}</em> (Ref: ${ref})`;
+      document.getElementById("logBox").prepend(div);
+
+      closeTopup();
+      renderAll();
+    }
+
+    function renderAll() {
+      document.getElementById("roundCount").textContent = state.round;
+      document.getElementById("p1LiveBal").textContent = fmt(state.players[0].bal);
+      document.getElementById("p2LiveBal").textContent = fmt(state.players[1].bal);
+
+      const hProfit = state.houseBal - state.houseStart;
+      document.getElementById("houseBal").textContent = fmt(state.houseBal);
+      const hpEl = document.getElementById("houseProfit");
+      hpEl.textContent = (hProfit >= 0 ? "+" : "") + fmt(hProfit);
+      hpEl.style.color = hProfit >= 0 ? "var(--win)" : "var(--lose)";
+
+      const statGrid = document.getElementById("statGrid");
+      statGrid.innerHTML = "";
+
+      for (const p of state.players) {
+        const totalIn = p.initBal + p.topupTotal;
+        const net = p.bal - totalIn;
+        const totalPlays = p.wins + p.losses;
+        const wr = totalPlays > 0 ? ((p.wins / totalPlays) * 100).toFixed(1) : "0.0";
+
+        const box = document.createElement("div");
+        box.className = "stat-box";
+        box.innerHTML = `
+          <div style="font-size:14px;font-weight:800;margin-bottom:6px;">${p.name}</div>
+          <div>Modal Masuk: <strong>${fmt(totalIn)}</strong> (Top-Up: ${fmt(p.topupTotal)})</div>
+          <div>Saldo Puncak (Peak): <strong>${fmt(p.peak)}</strong></div>
+          <div>Saldo Akhir: <strong>${fmt(p.bal)}</strong></div>
+          <div>Net Hasil: <strong style="color:${net >= 0 ? "var(--win)" : "var(--lose)"}">${net >= 0 ? "+" : ""}${fmt(net)}</strong></div>
+          <div>Menang / Kalah: <strong>${p.wins}W / ${p.losses}L</strong> (WR: ${wr}%)</div>
+          <div>Total Turnover: <strong>${fmt(p.turnover)}</strong></div>
+        `;
+        statGrid.appendChild(box);
+      }
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
